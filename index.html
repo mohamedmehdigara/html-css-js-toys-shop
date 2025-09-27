@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starlight Toys - Fun & Educational Toys for Kids</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons for aesthetic icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Configure Tailwind to use Inter font and define custom scrollbar for better aesthetics */
+        :root {
+            --primary-blue: #3b82f6;
+            --secondary-yellow: #facc15;
+            --accent-pink: #f472b6;
+            --bg-light: #fef9e7; /* Very light yellow/cream */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            transition: background-color 0.3s ease;
+        }
+        /* Custom scrollbar for product list and cart */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-blue);
+            border-radius: 10px;
+        }
+        /* Cart Sidebar Styles for mobile responsiveness */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 50;
+            box-shadow: -4px 0 12px rgba(0, 0, 0, 0.1);
+        }
+        .cart-sidebar.open {
+            transform: translateX(0);
+        }
+        @media (min-width: 768px) {
+            .cart-sidebar {
+                width: 400px;
+                height: 100vh;
+            }
+        }
+        /* Utility for button focus/hover effects */
+        .btn-primary {
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#3b82f6',
+                        'secondary-yellow': '#facc15',
+                        'accent-pink': '#f472b6',
+                        'bg-light': '#fef9e7',
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-3xl font-extrabold text-primary-blue tracking-tighter">
+                Starlight <span class="text-accent-pink">Toys</span>
+            </h1>
+            <button id="cart-button" class="relative p-2 rounded-full bg-secondary-yellow hover:bg-yellow-500 transition duration-150" onclick="App.openCart()">
+                <!-- Icon: Shopping Cart -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart text-gray-800">
+                    <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.62h9.72a2 2 0 0 0 2-1.62L23 6H6"/>
+                </svg>
+                <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h2 class="text-4xl font-bold text-gray-800 mb-6 text-center lg:text-left">Popular Playtime Picks</h2>
+        
+        <!-- Product Grid Container -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <!-- Products will be injected here by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 py-8 bg-primary-blue text-white">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p>&copy; 2025 Starlight Toys. All rights reserved. | Built with pure HTML, CSS (Tailwind), and JS.</p>
+            <p class="mt-2 text-sm">Play often, learn always.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="cart-sidebar flex flex-col p-4 md:p-6">
+        <div class="flex justify-between items-center pb-4 border-b border-gray-100">
+            <h3 class="text-3xl font-bold text-gray-800 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-baggage-claim mr-2 text-accent-pink">
+                    <path d="M22 8L16 2"/><path d="M6 2L2 8"/><path d="M12 21V8a2 2 0 0 0-2-2h4a2 2 0 0 0 2 2v13"/><path d="M16 21H8a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2z"/>
+                </svg>
+                Your Cart
+            </h3>
+            <button class="text-gray-500 hover:text-gray-900 transition" onclick="App.closeCart()">
+                <!-- Icon: Close -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+        
+        <div id="cart-items" class="flex-grow overflow-y-auto mt-4 space-y-4">
+            <!-- Cart items will be injected here -->
+        </div>
+
+        <div class="pt-4 border-t border-gray-100">
+            <div class="flex justify-between items-center text-xl font-semibold mb-4">
+                <span>Total:</span>
+                <span id="cart-total" class="text-primary-blue">$0.00</span>
+            </div>
+            <button class="w-full py-3 bg-accent-pink text-white font-bold rounded-xl btn-primary shadow-lg shadow-accent-pink/50">
+                Proceed to Checkout
+            </button>
+            <div id="message-box" class="mt-3 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg text-sm hidden"></div>
+        </div>
+    </div>
+
+
+    <script>
+        const App = (() => {
+            // --- Configuration and State ---
+            const PRODUCTS = [
+                { id: 1, name: "Galactic Explorer Robot", price: 49.99, imgText: "Robot", category: "STEM" },
+                { id: 2, name: "Rainbow Stacking Rings", price: 19.50, imgText: "Rings", category: "Infant" },
+                { id: 3, name: "Adventure Building Blocks (100pc)", price: 35.75, imgText: "Blocks", category: "Creative" },
+                { id: 4, name: "Magical Unicorn Plush", price: 22.00, imgText: "Unicorn", category: "Plush" },
+                { id: 5, name: "Dinosaur Dig Kit", price: 28.99, imgText: "Dino Dig", category: "Science" },
+                { id: 6, name: "Wooden Race Car Set", price: 15.00, imgText: "Cars", category: "Vehicles" },
+            ];
+
+            let cart = []; // Stores { productId, quantity }
+
+            // --- DOM Elements ---
+            const productGrid = document.getElementById('product-grid');
+            const cartSidebar = document.getElementById('cart-sidebar');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartCountElement = document.getElementById('cart-count');
+            const cartTotalElement = document.getElementById('cart-total');
+            const messageBox = document.getElementById('message-box');
+
+            // --- Helper Functions ---
+            const formatCurrency = (amount) => {
+                return `$${amount.toFixed(2)}`;
+            };
+
+            const showMessage = (text, type = 'success') => {
+                messageBox.textContent = text;
+                messageBox.className = 'mt-3 p-3 rounded-lg text-sm';
+                
+                if (type === 'success') {
+                    messageBox.classList.add('bg-green-100', 'border-green-400', 'text-green-700');
+                } else if (type === 'error') {
+                    messageBox.classList.add('bg-red-100', 'border-red-400', 'text-red-700');
+                }
+                
+                messageBox.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    messageBox.classList.add('hidden');
+                }, 3000);
+            };
+
+            // --- Product Rendering ---
+
+            const renderProducts = () => {
+                productGrid.innerHTML = ''; // Clear existing products
+                
+                PRODUCTS.forEach(product => {
+                    // Create the placeholder image URL
+                    const imageUrl = `https://placehold.co/400x300/3b82f6/fef9e7?text=${product.imgText}`;
+
+                    const productCard = document.createElement('div');
+                    productCard.className = 'bg-white rounded-xl shadow-xl overflow-hidden transform hover:scale-[1.02] transition duration-300 ease-in-out';
+                    
+                    productCard.innerHTML = `
+                        <div class="relative h-48 sm:h-64 overflow-hidden">
+                            <img 
+                                src="${imageUrl}" 
+                                alt="${product.name}" 
+                                class="w-full h-full object-cover"
+                                onerror="this.onerror=null; this.src='https://placehold.co/400x300/facc15/3b82f6?text=Image+Error';"
+                            >
+                            <span class="absolute top-3 left-3 bg-accent-pink text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
+                                ${product.category}
+                            </span>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold text-gray-900 mb-1">${product.name}</h3>
+                            <p class="text-2xl font-extrabold text-secondary-yellow mb-4">${formatCurrency(product.price)}</p>
+                            <button 
+                                class="w-full py-2 bg-primary-blue text-white font-semibold rounded-lg btn-primary shadow-md shadow-primary-blue/50"
+                                onclick="App.addToCart(${product.id})"
+                            >
+                                Add to Cart
+                            </button>
+                        </div>
+                    `;
+                    productGrid.appendChild(productCard);
+                });
+            };
+
+            // --- Cart Logic ---
+
+            const calculateTotals = () => {
+                let total = 0;
+                let count = 0;
+                
+                cart.forEach(item => {
+                    const product = PRODUCTS.find(p => p.id === item.productId);
+                    if (product) {
+                        total += product.price * item.quantity;
+                        count += item.quantity;
+                    }
+                });
+
+                return { total, count };
+            };
+
+            const updateCartUI = () => {
+                const { total, count } = calculateTotals();
+                
+                cartCountElement.textContent = count;
+                cartTotalElement.textContent = formatCurrency(total);
+                cartItemsContainer.innerHTML = ''; // Clear cart list
+
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="text-center text-gray-500 py-8">Your cart is empty. Go find some fun!</p>';
+                    return;
+                }
+
+                cart.forEach(item => {
+                    const product = PRODUCTS.find(p => p.id === item.productId);
+                    if (!product) return;
+                    
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'flex items-center space-x-4 p-3 bg-gray-50 rounded-lg shadow-sm';
+                    itemElement.innerHTML = `
+                        <img 
+                            src="https://placehold.co/60x60/facc15/3b82f6?text=${product.imgText}" 
+                            alt="${product.name}" 
+                            class="w-14 h-14 object-cover rounded-md"
+                        >
+                        <div class="flex-grow">
+                            <p class="font-semibold text-gray-900">${product.name}</p>
+                            <p class="text-sm text-gray-600">${formatCurrency(product.price)} x ${item.quantity}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button 
+                                class="w-8 h-8 bg-gray-200 rounded-full text-gray-800 hover:bg-gray-300 transition" 
+                                onclick="App.changeQuantity(${product.id}, -1)"
+                            >-</button>
+                            <span class="font-bold">${item.quantity}</span>
+                            <button 
+                                class="w-8 h-8 bg-gray-200 rounded-full text-gray-800 hover:bg-gray-300 transition" 
+                                onclick="App.changeQuantity(${product.id}, 1)"
+                            >+</button>
+                            <button 
+                                class="text-red-500 hover:text-red-700 transition ml-2" 
+                                onclick="App.removeFromCart(${product.id})"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M15 6V4c0-1-1-2-2-2h-2c-1 0-2 1-2 2v2"/></svg>
+                            </button>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(itemElement);
+                });
+            };
+
+            const addToCart = (productId) => {
+                const existingItem = cart.find(item => item.productId === productId);
+                const product = PRODUCTS.find(p => p.id === productId);
+
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ productId, quantity: 1 });
+                }
+
+                showMessage(`Added 1x ${product.name} to cart!`);
+                updateCartUI();
+            };
+
+            const removeFromCart = (productId) => {
+                const product = PRODUCTS.find(p => p.id === productId);
+                cart = cart.filter(item => item.productId !== productId);
+                showMessage(`${product.name} removed from cart.`, 'error');
+                updateCartUI();
+            };
+
+            const changeQuantity = (productId, delta) => {
+                const item = cart.find(i => i.productId === productId);
+                if (!item) return;
+
+                item.quantity += delta;
+
+                if (item.quantity <= 0) {
+                    // If quantity drops to zero or below, remove item
+                    removeFromCart(productId);
+                } else {
+                    updateCartUI();
+                }
+            };
+
+            // --- Cart Visibility Control ---
+
+            const openCart = () => {
+                cartSidebar.classList.add('open');
+                // Optional: add backdrop/body scroll lock
+            };
+
+            const closeCart = () => {
+                cartSidebar.classList.remove('open');
+                // Optional: remove backdrop/body scroll lock
+            };
+
+            // --- Initialization ---
+
+            const init = () => {
+                renderProducts();
+                updateCartUI();
+                
+                // Add event listener to close cart when clicking outside on desktop
+                window.addEventListener('click', (event) => {
+                    const isButton = document.getElementById('cart-button').contains(event.target);
+                    const isSidebar = cartSidebar.contains(event.target);
+                    
+                    if (cartSidebar.classList.contains('open') && !isButton && !isSidebar) {
+                        closeCart();
+                    }
+                });
+            };
+
+            // Expose public methods
+            return {
+                init,
+                addToCart,
+                removeFromCart,
+                changeQuantity,
+                openCart,
+                closeCart
+            };
+        })();
+
+        // Start the application when the window loads
+        window.onload = App.init;
+    </script>
+</body>
+</html>
